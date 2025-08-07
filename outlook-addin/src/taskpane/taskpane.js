@@ -222,6 +222,11 @@ class OutlookAddin {
             this.toggleTheme();
         });
 
+        // Status button
+        document.getElementById('statusBtn').addEventListener('click', () => {
+            this.updateStatus('ready');
+        });
+
         // Generate reply
         document.getElementById('generateBtn').addEventListener('click', () => {
             this.generateReply();
@@ -438,47 +443,41 @@ class OutlookAddin {
         }
     }
 
-    handleFileUpload(file) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const content = e.target.result;
-            this.emailContext.content = content;
-            this.showStatus('File uploaded successfully!', 'success');
-            this.updateEmailContext();
-        };
-        reader.readAsText(file);
-    }
-
-    async loadEmailContext() {
-        try {
-            const item = Office.context.mailbox.item;
-            
-            this.emailContext = {
-                sender: item.from.displayName || item.from.emailAddress,
-                subject: item.subject,
-                date: item.dateTimeCreated.toLocaleString(),
-                content: ''
-            };
-
-            // Get email body
-            item.body.getAsync(Office.CoercionType.Text, (result) => {
-                if (result.status === Office.AsyncResultStatus.Succeeded) {
-                    this.emailContext.content = result.value;
-                    this.updateEmailContext();
-                } else {
-                    this.showError('Failed to load email content');
-                }
-            });
-
-        } catch (error) {
-            console.error('Error loading email context:', error);
+    updateStatus(status) {
+        const statusBtn = document.getElementById('statusBtn');
+        const statusText = document.getElementById('statusText');
+        const statusIcon = statusBtn.querySelector('i');
+        
+        // Remove all status classes
+        statusBtn.classList.remove('ready', 'loading', 'error');
+        
+        switch (status) {
+            case 'ready':
+                statusBtn.classList.add('ready');
+                statusText.textContent = 'Ready';
+                statusIcon.className = 'fas fa-circle';
+                break;
+            case 'loading':
+                statusBtn.classList.add('loading');
+                statusText.textContent = 'Loading...';
+                statusIcon.className = 'fas fa-spinner fa-spin';
+                break;
+            case 'error':
+                statusBtn.classList.add('error');
+                statusText.textContent = 'Error';
+                statusIcon.className = 'fas fa-exclamation-triangle';
+                break;
+            case 'success':
+                statusBtn.classList.add('ready');
+                statusText.textContent = 'Success';
+                statusIcon.className = 'fas fa-check-circle';
+                setTimeout(() => this.updateStatus('ready'), 3000);
+                break;
+            default:
+                statusBtn.classList.add('ready');
+                statusText.textContent = 'Ready';
+                statusIcon.className = 'fas fa-circle';
         }
-    }
-
-    updateEmailContext() {
-        document.getElementById('sender').textContent = this.emailContext.sender || 'Unknown';
-        document.getElementById('subject').textContent = this.emailContext.subject || 'No subject';
-        document.getElementById('date').textContent = this.emailContext.date || 'Unknown date';
     }
 
     async generateReply() {
@@ -487,6 +486,7 @@ class OutlookAddin {
             return;
         }
 
+        this.updateStatus('loading');
         this.showLoading('Generating your reply...');
         
         try {
@@ -498,9 +498,11 @@ class OutlookAddin {
             this.generatedReply = response;
             this.showGeneratedReply();
             this.showStatus('Reply generated successfully!', 'success');
+            this.updateStatus('success');
             
         } catch (error) {
             this.showError('Failed to generate reply: ' + error.message);
+            this.updateStatus('error');
         } finally {
             this.hideLoading();
         }
@@ -521,18 +523,23 @@ class OutlookAddin {
             return;
         }
 
+        this.updateStatus('loading');
+        
         try {
             Office.context.document.setSelectedDataAsync(this.generatedReply, {
                 coercionType: Office.CoercionType.Text
             }, (result) => {
                 if (result.status === Office.AsyncResultStatus.Succeeded) {
                     this.showStatus('Reply inserted successfully!', 'success');
+                    this.updateStatus('success');
                 } else {
                     this.showError('Failed to insert reply');
+                    this.updateStatus('error');
                 }
             });
         } catch (error) {
             this.showError('Failed to insert reply: ' + error.message);
+            this.updateStatus('error');
         }
     }
 
@@ -542,6 +549,7 @@ class OutlookAddin {
             return;
         }
 
+        this.updateStatus('loading');
         this.showLoading('Summarizing email...');
         
         try {
@@ -551,9 +559,11 @@ class OutlookAddin {
             this.generatedReply = response;
             this.showGeneratedReply();
             this.showStatus('Email summarized successfully!', 'success');
+            this.updateStatus('success');
             
         } catch (error) {
             this.showError('Failed to summarize email: ' + error.message);
+            this.updateStatus('error');
         } finally {
             this.hideLoading();
         }
@@ -567,8 +577,10 @@ class OutlookAddin {
 
         navigator.clipboard.writeText(this.generatedReply).then(() => {
             this.showStatus('Reply copied to clipboard!', 'success');
+            this.updateStatus('success');
         }).catch(() => {
             this.showError('Failed to copy reply');
+            this.updateStatus('error');
         });
     }
 
@@ -583,6 +595,7 @@ class OutlookAddin {
             this.generatedReply = newReply;
             this.showGeneratedReply();
             this.showStatus('Reply updated!', 'success');
+            this.updateStatus('success');
         }
     }
 
@@ -652,6 +665,7 @@ class OutlookAddin {
         // Update any UI elements that need initialization
         this.updateThemeUI();
         this.updateVoiceUI();
+        this.updateStatus('ready');
     }
 
     // API Service Methods
@@ -692,6 +706,54 @@ class OutlookAddin {
         };
         
         return prompts[tone] || prompts.professional;
+    }
+
+    handleFileUpload(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const content = e.target.result;
+            this.emailContext.content = content;
+            this.showStatus('File uploaded successfully!', 'success');
+            this.updateEmailContext();
+            this.updateStatus('success');
+        };
+        reader.readAsText(file);
+    }
+
+    async loadEmailContext() {
+        try {
+            this.updateStatus('loading');
+            const item = Office.context.mailbox.item;
+            
+            this.emailContext = {
+                sender: item.from.displayName || item.from.emailAddress,
+                subject: item.subject,
+                date: item.dateTimeCreated.toLocaleString(),
+                content: ''
+            };
+
+            // Get email body
+            item.body.getAsync(Office.CoercionType.Text, (result) => {
+                if (result.status === Office.AsyncResultStatus.Succeeded) {
+                    this.emailContext.content = result.value;
+                    this.updateEmailContext();
+                    this.updateStatus('ready');
+                } else {
+                    this.showError('Failed to load email content');
+                    this.updateStatus('error');
+                }
+            });
+
+        } catch (error) {
+            console.error('Error loading email context:', error);
+            this.updateStatus('error');
+        }
+    }
+
+    updateEmailContext() {
+        document.getElementById('sender').textContent = this.emailContext.sender || 'Unknown';
+        document.getElementById('subject').textContent = this.emailContext.subject || 'No subject';
+        document.getElementById('date').textContent = this.emailContext.date || 'Unknown date';
     }
 }
 

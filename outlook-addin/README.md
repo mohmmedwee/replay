@@ -1,37 +1,46 @@
 # AI Reply Generator - Microsoft Outlook Add-in
 
-An intelligent Microsoft Outlook Add-in that generates AI-powered email replies using the Dify API. The add-in provides multiple tone options and can summarize long emails.
+A powerful AI-powered email reply generator for Microsoft Outlook that helps you create professional, friendly, and contextually appropriate email responses.
 
-## Features
+## 🚀 Features
 
-### Core Features
-- **Email Context Extraction**: Automatically extracts email content, subject, and sender information
-- **AI Reply Generation**: Integrates with Dify API for intelligent reply suggestions
-- **Multiple Tone Options**: Professional, Friendly, Short, and Funny reply styles
-- **One-Click Insertion**: Insert generated replies directly into the email compose area
-- **Message Summarization**: Summarize long emails into key points
-- **Real-time Preview**: See email context and generated replies in the task pane
+### ✨ Core Functionality
+- **AI-Powered Reply Generation** using Dify API
+- **Multiple Tone Options**: Professional, Friendly, Short, and Funny
+- **Email Context Extraction** from Outlook messages
+- **One-Click Insertion** directly into email compose area
+- **Message Summarization** for long emails
+- **Cross-Platform Support** (Windows, Mac, Web)
 
-### User Interface
-- **Modern Design**: Clean, responsive interface that matches Outlook's design language
-- **Tone Selector**: Easy-to-use radio buttons for selecting reply tone
-- **Loading States**: Visual feedback during API calls
-- **Error Handling**: Clear error messages and retry functionality
-- **Status Indicators**: Real-time status updates
+### 🎨 Advanced Interface
+- **Dark Mode Support** with theme persistence
+- **Keyboard Shortcuts** for power users
+- **Voice Commands** using speech recognition
+- **Drag & Drop** file upload functionality
+- **Real-time Status Indicators** with visual feedback
+- **Responsive Design** for all screen sizes
 
-## Prerequisites
+### 🔧 Technical Features
+- **Office.js Integration** for seamless Outlook experience
+- **Error Handling** with user-friendly messages
+- **Loading States** with progress indicators
+- **Accessibility Support** for screen readers
+- **Modern UI** with Font Awesome icons
 
-- Node.js (version 14 or higher)
-- npm or yarn
-- Microsoft Outlook (desktop or web)
-- Valid Dify API key
+## 📋 Requirements
 
-## Installation
+- **Microsoft Outlook** (Desktop or Web)
+- **Modern Web Browser** with JavaScript enabled
+- **Internet Connection** for AI API calls
+- **Microphone** (optional, for voice commands)
 
+## 🛠 Installation
+
+### For Development
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd outlook-addin
+   git clone https://github.com/mohmmedwee/replay.git
+   cd replay/outlook-addin
    ```
 
 2. **Install dependencies**
@@ -39,163 +48,223 @@ An intelligent Microsoft Outlook Add-in that generates AI-powered email replies 
    npm install
    ```
 
-3. **Configure API Key**
-   The add-in is pre-configured with the Dify API key. If you need to change it, update the `API_KEY` constant in `src/utils/apiService.js`.
+3. **Start development server**
+   ```bash
+   npm run dev
+   ```
 
-4. **Build the add-in**
+4. **Set up ngrok for external access**
+   ```bash
+   ngrok http 3000
+   ```
+
+5. **Update manifest.xml** with your ngrok URL
+
+### For Production
+1. **Build the add-in**
    ```bash
    npm run build
    ```
 
-## Development
+2. **Deploy to hosting service**
+   - Upload `dist/` contents to your hosting service
+   - Update manifest URLs to production URLs
 
-### Start Development Server
+3. **Install in Outlook**
+   - Open Outlook
+   - Go to **Get Add-ins** → **My Add-ins** → **Add a Custom Add-in** → **Add from File**
+   - Upload the `manifest.xml` file
+
+## 🎯 Usage Guide
+
+### Basic Usage
+1. **Open an email** in Outlook
+2. **Click the AI Reply Generator** button in the ribbon
+3. **Select your preferred tone** (Professional, Friendly, Short, Funny)
+4. **Click "Generate Reply"** to create an AI-powered response
+5. **Click "Insert Reply"** to add it to your email
+
+### Advanced Features
+
+#### 🎨 Dark Mode
+- **Toggle Theme**: Click the moon/sun icon in the header
+- **Auto-save**: Your preference is saved automatically
+- **System Preference**: Respects your system's dark mode setting
+
+#### ⌨️ Keyboard Shortcuts
+- **Ctrl + G**: Generate Reply
+- **Ctrl + R**: Regenerate Reply
+- **Ctrl + I**: Insert Reply
+- **Ctrl + V**: Voice Commands
+
+#### 🎤 Voice Commands
+- **Click the microphone** to start recording
+- **Say commands** like:
+  - "Generate reply"
+  - "Professional tone"
+  - "Insert reply"
+  - "Summarize email"
+
+#### 📁 Drag & Drop
+- **Drag files** to the upload area
+- **Supported formats**: .txt, .html, .eml
+- **Click to browse** if you prefer file selection
+
+#### 📊 Status Indicators
+- **Ready**: Green circle - Add-in is ready
+- **Loading**: Yellow spinner - Processing request
+- **Error**: Red triangle - Something went wrong
+- **Success**: Green checkmark - Operation completed
+
+## 🔧 Configuration
+
+### API Settings
+The add-in uses the Dify API for AI responses:
+- **Endpoint**: `https://agent-api.arabic.ai/v1/chat-messages`
+- **API Key**: `app-NWp9XQRsMvgU5HnRpwdCEISg`
+
+### Customization
+You can customize the add-in by modifying:
+- **CSS Variables** in `taskpane.css` for theme colors
+- **Prompt Templates** in `taskpane.js` for different tones
+- **Keyboard Shortcuts** in the event listeners
+- **Voice Commands** in the `handleVoiceCommand` method
+
+## 📝 Available Scripts
+
 ```bash
-npm start
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run validate     # Validate manifest
+npm run validate:xml # Validate XML syntax
+npm run validate:urls # Validate URLs
+npm run validate:all # Run all validations
 ```
 
-This will start a development server at `https://localhost:3000` with HTTPS enabled.
+## 🧪 Testing
 
-### Build for Production
-```bash
-npm run build
-```
+### Development Testing
+1. **Start the dev server**: `npm run dev`
+2. **Open ngrok**: `ngrok http 3000`
+3. **Update manifest** with ngrok URL
+4. **Install in Outlook** and test all features
 
-### Validate Manifest
-```bash
-npm run validate
-```
+### Feature Testing Checklist
+- [ ] **Email Context Loading**: Sender, subject, date display
+- [ ] **Tone Selection**: All four tones work correctly
+- [ ] **Reply Generation**: AI responses are appropriate
+- [ ] **Reply Insertion**: Text appears in email body
+- [ ] **Dark Mode**: Theme switching works
+- [ ] **Keyboard Shortcuts**: All shortcuts function
+- [ ] **Voice Commands**: Speech recognition works
+- [ ] **Drag & Drop**: File upload functionality
+- [ ] **Status Indicators**: Visual feedback works
+- [ ] **Error Handling**: Graceful error messages
 
-### Package Add-in
-```bash
-npm run package
-```
-
-## Deployment
-
-### For Testing
-1. Build the add-in: `npm run build`
-2. Start the development server: `npm start`
-3. In Outlook, go to **Get Add-ins** > **My Add-ins** > **Add Custom Add-in** > **Add from File**
-4. Select the `manifest.xml` file from the project root
-
-### For Production
-1. Deploy the built files to a web server with HTTPS
-2. Update the URLs in `manifest.xml` to point to your production server
-3. Package the add-in: `npm run package`
-4. Distribute the packaged add-in to users
-
-## Usage
-
-### Generating Replies
-1. Open an email in Outlook
-2. Click the **AI Reply Generator** button in the ribbon
-3. Select your preferred tone (Professional, Friendly, Short, or Funny)
-4. Click **Generate Reply**
-5. Review the generated reply
-6. Click **Insert Reply** to add it to your email
-
-### Summarizing Emails
-1. Open an email in Outlook
-2. Open the AI Reply Generator task pane
-3. Click **Summarize Email**
-4. View the generated summary
-
-### Regenerating Replies
-- Click **Regenerate** to create an alternative reply
-- Change the tone and the reply will automatically regenerate
-
-## API Integration
-
-The add-in integrates with the Dify API using the following endpoint:
-- **URL**: `https://agent-api.arabic.ai/v1/chat-messages`
-- **Method**: POST
-- **Authentication**: Bearer token
-
-### Prompt Templates
-The add-in uses different prompt templates for each tone:
-- **Professional**: Formal, business-appropriate responses
-- **Friendly**: Warm, approachable responses
-- **Short**: Concise, to-the-point responses
-- **Funny**: Light-hearted, workplace-appropriate responses
-
-## File Structure
-
-```
-outlook-addin/
-├── manifest.xml              # Add-in manifest file
-├── package.json              # Dependencies and scripts
-├── webpack.config.js         # Webpack configuration
-├── src/
-│   ├── taskpane/
-│   │   ├── taskpane.html     # Main HTML file
-│   │   ├── taskpane.js       # Main JavaScript file
-│   │   └── taskpane.css      # Styles
-│   └── utils/
-│       ├── apiService.js     # API integration
-│       └── promptTemplates.js # Prompt templates
-└── dist/                     # Built files (generated)
-```
-
-## Troubleshooting
+## 🐛 Troubleshooting
 
 ### Common Issues
 
-1. **Add-in not loading**
-   - Ensure the development server is running
-   - Check that HTTPS is properly configured
-   - Verify the manifest.xml URLs are correct
+#### Add-in Not Loading
+- **Check HTTPS**: Ensure all URLs use HTTPS
+- **Verify ngrok**: Make sure ngrok is running and accessible
+- **Check manifest**: Validate the manifest.xml file
+- **Clear cache**: Clear browser cache and restart Outlook
 
-2. **API errors**
-   - Check your internet connection
-   - Verify the API key is valid
-   - Check the browser console for detailed error messages
+#### Voice Commands Not Working
+- **Check microphone**: Ensure microphone is enabled
+- **Browser support**: Voice recognition requires modern browser
+- **HTTPS required**: Voice API requires secure connection
+- **Permissions**: Allow microphone access when prompted
 
-3. **Office.js not loading**
-   - Ensure you're running the add-in in Outlook
-   - Check that Office.js is properly referenced
+#### API Errors
+- **Check internet**: Ensure stable internet connection
+- **API limits**: Check if you've hit rate limits
+- **API key**: Verify the API key is correct
+- **Request format**: Check API request structure
+
+#### Dark Mode Issues
+- **Browser support**: Some older browsers may not support CSS variables
+- **Cache**: Clear browser cache and reload
+- **LocalStorage**: Check if localStorage is enabled
 
 ### Debug Mode
-Enable debug mode by opening the browser developer tools (F12) and checking the console for detailed logs.
+Enable debug mode by opening browser developer tools (F12) and checking the console for detailed logs.
 
-## Security Considerations
+## 📚 API Reference
 
-- The API key is embedded in the client-side code (for demo purposes)
-- In production, consider using a backend service to proxy API calls
-- Always use HTTPS in production
-- Implement proper rate limiting and error handling
+### Dify API Integration
+```javascript
+const response = await fetch('https://agent-api.arabic.ai/v1/chat-messages', {
+    method: 'POST',
+    headers: {
+        'Authorization': `Bearer ${API_KEY}`,
+        'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+        inputs: {},
+        query: prompt,
+        response_mode: "blocking",
+        user: "user"
+    })
+});
+```
 
-## Browser Support
+### Office.js Methods
+```javascript
+// Get email body
+Office.context.mailbox.item.body.getAsync(Office.CoercionType.Text, callback);
 
-- Microsoft Edge (Chromium-based)
-- Chrome (for Outlook Web)
-- Firefox (for Outlook Web)
-- Safari (for Outlook Web on macOS)
+// Insert text into email
+Office.context.document.setSelectedDataAsync(text, options, callback);
+```
 
-## Contributing
+## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+1. **Fork the repository**
+2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
+3. **Make your changes** and test thoroughly
+4. **Commit your changes**: `git commit -m 'Add amazing feature'`
+5. **Push to the branch**: `git push origin feature/amazing-feature`
+6. **Open a Pull Request**
 
-## License
+### Development Guidelines
+- Follow the existing code style and structure
+- Add comprehensive error handling
+- Include proper documentation for new features
+- Test on multiple platforms and browsers
+- Ensure accessibility compliance
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## 📄 License
 
-## Support
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
 
 For support and questions:
-- Check the troubleshooting section
-- Review the Office Add-ins documentation
-- Open an issue in the repository
+- **Check the troubleshooting section** above
+- **Review the validation documentation**
+- **Open an issue** on GitHub
+- **Contact the development team**
 
-## Changelog
+## 🔄 Version History
 
-### Version 1.0.0
-- Initial release
-- Basic AI reply generation
-- Multiple tone options
-- Email summarization
-- Modern UI design 
+### v1.1.0 - Advanced Interface
+- ✨ Dark mode support with theme persistence
+- ⌨️ Keyboard shortcuts for power users
+- 🎤 Voice commands with speech recognition
+- 📁 Drag & drop file upload
+- 📊 Real-time status indicators
+- 🎨 Modern UI with Font Awesome icons
+
+### v1.0.0 - Initial Release
+- 🤖 AI-powered reply generation
+- 🎨 Multiple tone options
+- 📧 Email context extraction
+- 🔄 One-click reply insertion
+- 📝 Message summarization
+- 🌐 Cross-platform support
+
+---
+
+**Happy emailing! 🚀** 
