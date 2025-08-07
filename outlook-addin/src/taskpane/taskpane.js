@@ -171,366 +171,531 @@ Please generate the reply:`;
 // Initialize API Service
 const apiService = new ApiService();
 
-// Main Outlook Add-in Class
+// AI Reply Generator - Advanced Interface
 class OutlookAddin {
-  constructor() {
-    this.currentEmail = null;
-    this.generatedReply = null;
-    this.isLoading = false;
-    
-    this.init();
-  }
-
-  async init() {
-    try {
-      await this.initializeOffice();
-      await this.loadEmailData();
-      this.setupEventListeners();
-      this.updateStatus('Ready');
-    } catch (error) {
-      console.error('Initialization error:', error);
-      
-      // Show a more user-friendly error message
-      if (error.message.includes('Office.js is not available') || error.message.includes('only works in Outlook')) {
-        this.showError('This add-in must be loaded within Outlook. Please open this add-in from within Outlook.');
-        // Hide the main content and show instructions
-        document.querySelector('.main-content').style.display = 'none';
-        document.querySelector('.footer').style.display = 'none';
+    constructor() {
+        this.currentTheme = 'light';
+        this.isRecording = false;
+        this.recognition = null;
+        this.generatedReply = '';
+        this.emailContext = {};
         
-        // Show instructions
-        const container = document.querySelector('.container');
-        const instructions = document.createElement('div');
-        instructions.innerHTML = `
-          <div style="text-align: center; padding: 40px 20px;">
-            <h2>Outlook Add-in Required</h2>
-            <p>This add-in can only be used within Microsoft Outlook.</p>
-            <p>To use this add-in:</p>
-            <ol style="text-align: left; max-width: 400px; margin: 20px auto;">
-              <li>Open Microsoft Outlook (desktop or web)</li>
-              <li>Open an email</li>
-              <li>Click the "AI Reply Generator" button in the ribbon</li>
-              <li>The add-in will load automatically</li>
-            </ol>
-          </div>
-        `;
-        container.appendChild(instructions);
-      } else {
-        this.showError('Failed to initialize add-in: ' + error.message);
-      }
+        this.init();
     }
-  }
 
-  async initializeOffice() {
-    return new Promise((resolve, reject) => {
-      // Check if Office.js is available
-      if (typeof Office === 'undefined') {
-        reject(new Error('Office.js is not available. This add-in must be loaded within Outlook.'));
-        return;
-      }
+    async init() {
+        try {
+            await this.initializeOffice();
+            this.setupEventListeners();
+            this.loadTheme();
+            this.setupVoiceRecognition();
+            this.setupKeyboardShortcuts();
+            this.updateUI();
+        } catch (error) {
+            this.showError('This add-in must be loaded within Outlook. Please open this add-in from within Outlook.');
+            this.showInstructions();
+        }
+    }
 
-      Office.onReady((info) => {
-        if (info.host === Office.HostType.Outlook) {
-          console.log('Office.js initialized successfully');
-          resolve();
+    async initializeOffice() {
+        return new Promise((resolve, reject) => {
+            if (typeof Office === 'undefined') {
+                reject(new Error('Office.js is not available. This add-in must be loaded within Outlook.'));
+                return;
+            }
+            
+            Office.onReady((info) => {
+                if (info.host === Office.HostType.Outlook) {
+                    console.log('Office.js initialized successfully');
+                    this.loadEmailContext();
+                    resolve();
+                } else {
+                    reject(new Error('This add-in only works in Outlook'));
+                }
+            });
+        });
+    }
+
+    setupEventListeners() {
+        // Theme toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            this.toggleTheme();
+        });
+
+        // Generate reply
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            this.generateReply();
+        });
+
+        // Regenerate
+        document.getElementById('regenerateBtn').addEventListener('click', () => {
+            this.regenerateReply();
+        });
+
+        // Insert reply
+        document.getElementById('insertBtn').addEventListener('click', () => {
+            this.insertReply();
+        });
+
+        // Summarize
+        document.getElementById('summarizeBtn').addEventListener('click', () => {
+            this.summarizeEmail();
+        });
+
+        // Copy reply
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            this.copyReply();
+        });
+
+        // Edit reply
+        document.getElementById('editBtn').addEventListener('click', () => {
+            this.editReply();
+        });
+
+        // Voice command
+        document.getElementById('voiceBtn').addEventListener('click', () => {
+            this.toggleVoiceRecording();
+        });
+
+        // Drag and drop
+        this.setupDragAndDrop();
+    }
+
+    setupKeyboardShortcuts() {
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key.toLowerCase()) {
+                    case 'g':
+                        e.preventDefault();
+                        this.generateReply();
+                        break;
+                    case 'r':
+                        e.preventDefault();
+                        this.regenerateReply();
+                        break;
+                    case 'i':
+                        e.preventDefault();
+                        this.insertReply();
+                        break;
+                    case 'v':
+                        e.preventDefault();
+                        this.toggleVoiceRecording();
+                        break;
+                }
+            }
+        });
+    }
+
+    setupDragAndDrop() {
+        const dragArea = document.getElementById('dragDropArea');
+        const fileInput = document.getElementById('fileInput');
+
+        // Click to browse
+        dragArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                this.handleFileUpload(file);
+            }
+        });
+
+        // Drag events
+        dragArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dragArea.classList.add('dragover');
+        });
+
+        dragArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragArea.classList.remove('dragover');
+        });
+
+        dragArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                this.handleFileUpload(files[0]);
+            }
+        });
+    }
+
+    setupVoiceRecognition() {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            this.recognition = new SpeechRecognition();
+            this.recognition.continuous = false;
+            this.recognition.interimResults = false;
+            this.recognition.lang = 'en-US';
+
+            this.recognition.onstart = () => {
+                this.isRecording = true;
+                this.updateVoiceUI();
+            };
+
+            this.recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                this.handleVoiceCommand(transcript);
+            };
+
+            this.recognition.onend = () => {
+                this.isRecording = false;
+                this.updateVoiceUI();
+            };
+
+            this.recognition.onerror = (event) => {
+                this.showError('Voice recognition error: ' + event.error);
+                this.isRecording = false;
+                this.updateVoiceUI();
+            };
+        }
+    }
+
+    toggleTheme() {
+        this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', this.currentTheme);
+        localStorage.setItem('theme', this.currentTheme);
+        this.updateThemeUI();
+    }
+
+    loadTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        this.currentTheme = savedTheme;
+        document.documentElement.setAttribute('data-theme', this.currentTheme);
+        this.updateThemeUI();
+    }
+
+    updateThemeUI() {
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        
+        if (this.currentTheme === 'dark') {
+            themeIcon.className = 'fas fa-sun icon';
+            themeText.textContent = 'Light';
         } else {
-          reject(new Error('This add-in only works in Outlook'));
+            themeIcon.className = 'fas fa-moon icon';
+            themeText.textContent = 'Dark';
         }
-      });
-    });
-  }
+    }
 
-  setupEventListeners() {
-    document.getElementById('generate-reply-btn').addEventListener('click', () => {
-      this.generateReply();
-    });
-
-    document.getElementById('summarize-btn').addEventListener('click', () => {
-      this.summarizeEmail();
-    });
-
-    document.getElementById('regenerate-btn').addEventListener('click', () => {
-      this.generateReply();
-    });
-
-    document.getElementById('insert-reply-btn').addEventListener('click', () => {
-      this.insertReply();
-    });
-
-    document.querySelectorAll('input[name="tone"]').forEach(radio => {
-      radio.addEventListener('change', () => {
-        if (this.generatedReply) {
-          this.generateReply();
+    toggleVoiceRecording() {
+        if (!this.recognition) {
+            this.showError('Voice recognition is not supported in this browser.');
+            return;
         }
-      });
-    });
-  }
 
-  async loadEmailData() {
-    try {
-      this.updateStatus('Loading email...');
-      
-      const item = Office.context.mailbox.item;
-      if (!item) {
-        throw new Error('No email item found');
-      }
-
-      const subject = item.subject || 'No subject';
-      const sender = item.from ? item.from.displayName || item.from.emailAddress : 'Unknown sender';
-      const body = await this.getEmailBody();
-      
-      this.currentEmail = {
-        subject,
-        sender,
-        body: this.cleanHtmlContent(body)
-      };
-
-      this.updateEmailContext();
-      this.updateStatus('Email loaded');
-      
-    } catch (error) {
-      console.error('Error loading email data:', error);
-      this.showError('Failed to load email data');
-    }
-  }
-
-  async getEmailBody() {
-    return new Promise((resolve, reject) => {
-      Office.context.mailbox.item.body.getAsync(
-        Office.CoercionType.Text,
-        { asyncContext: null },
-        (result) => {
-          if (result.status === Office.AsyncResultStatus.Succeeded) {
-            resolve(result.value);
-          } else {
-            reject(new Error('Failed to get email body'));
-          }
+        if (this.isRecording) {
+            this.recognition.stop();
+        } else {
+            this.recognition.start();
         }
-      );
-    });
-  }
-
-  cleanHtmlContent(htmlContent) {
-    if (!htmlContent) return '';
-    
-    const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = htmlContent;
-    
-    let text = tempDiv.textContent || tempDiv.innerText || '';
-    text = text.replace(/\s+/g, ' ').trim();
-    
-    if (text.length > 500) {
-      text = text.substring(0, 500) + '...';
-    }
-    
-    return text;
-  }
-
-  updateEmailContext() {
-    if (!this.currentEmail) return;
-
-    document.getElementById('sender-info').textContent = this.currentEmail.sender;
-    document.getElementById('subject-info').textContent = this.currentEmail.subject;
-    document.getElementById('content-preview').textContent = this.currentEmail.body;
-  }
-
-  async generateReply() {
-    if (!this.currentEmail) {
-      this.showError('No email data available');
-      return;
     }
 
-    if (this.isLoading) {
-      this.showError('Already generating a reply. Please wait.');
-      return;
-    }
+    updateVoiceUI() {
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceIcon = document.getElementById('voiceIcon');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceStatusText = document.getElementById('voiceStatusText');
 
-    try {
-      this.setLoading(true, 'Generating AI reply...');
-      this.hideError();
-      this.hideGeneratedContent();
-
-      const selectedTone = document.querySelector('input[name="tone"]:checked').value;
-      const prompt = getPromptForTone(selectedTone, this.currentEmail);
-      const reply = await apiService.generateReply(prompt, selectedTone);
-      
-      this.generatedReply = reply;
-      this.showGeneratedContent(reply);
-      this.updateStatus('Reply generated');
-      
-    } catch (error) {
-      console.error('Error generating reply:', error);
-      this.showError(error.message || 'Failed to generate reply');
-    } finally {
-      this.setLoading(false);
-    }
-  }
-
-  async summarizeEmail() {
-    if (!this.currentEmail) {
-      this.showError('No email data available');
-      return;
-    }
-
-    if (this.isLoading) {
-      this.showError('Already processing. Please wait.');
-      return;
-    }
-
-    try {
-      this.setLoading(true, 'Summarizing email...');
-      this.hideError();
-      this.hideSummary();
-
-      const summary = await apiService.summarizeEmail(this.currentEmail);
-      this.showSummary(summary);
-      this.updateStatus('Email summarized');
-      
-    } catch (error) {
-      console.error('Error summarizing email:', error);
-      this.showError(error.message || 'Failed to summarize email');
-    } finally {
-      this.setLoading(false);
-    }
-  }
-
-  async insertReply() {
-    if (!this.generatedReply) {
-      this.showError('No reply generated to insert');
-      return;
-    }
-
-    try {
-      this.updateStatus('Inserting reply...');
-      
-      Office.context.mailbox.item.body.setAsync(
-        this.generatedReply,
-        { coercionType: Office.CoercionType.Text },
-        (result) => {
-          if (result.status === Office.AsyncResultStatus.Succeeded) {
-            this.updateStatus('Reply inserted successfully');
-            this.showSuccessMessage('Reply inserted into email');
-          } else {
-            this.showError('Failed to insert reply');
-          }
+        if (this.isRecording) {
+            voiceBtn.classList.add('recording');
+            voiceIcon.className = 'fas fa-stop';
+            voiceStatus.style.display = 'block';
+            voiceStatusText.textContent = 'Recording... Speak now!';
+        } else {
+            voiceBtn.classList.remove('recording');
+            voiceIcon.className = 'fas fa-microphone';
+            voiceStatus.style.display = 'none';
         }
-      );
-      
-    } catch (error) {
-      console.error('Error inserting reply:', error);
-      this.showError('Failed to insert reply');
     }
-  }
 
-  showGeneratedContent(reply) {
-    const section = document.getElementById('generated-section');
-    const textarea = document.getElementById('generated-text');
-    
-    textarea.value = reply;
-    section.style.display = 'block';
-    section.classList.add('fade-in');
-  }
-
-  hideGeneratedContent() {
-    const section = document.getElementById('generated-section');
-    section.style.display = 'none';
-    section.classList.remove('fade-in');
-  }
-
-  showSummary(summary) {
-    const section = document.getElementById('summary-section');
-    const text = document.getElementById('summary-text');
-    
-    text.textContent = summary;
-    section.style.display = 'block';
-    section.classList.add('slide-up');
-  }
-
-  hideSummary() {
-    const section = document.getElementById('summary-section');
-    section.style.display = 'none';
-    section.classList.remove('slide-up');
-  }
-
-  setLoading(loading, message = 'Processing...') {
-    this.isLoading = loading;
-    const overlay = document.getElementById('loading-overlay');
-    const loadingText = document.getElementById('loading-text');
-    const generateBtn = document.getElementById('generate-reply-btn');
-    const summarizeBtn = document.getElementById('summarize-btn');
-    
-    if (loading) {
-      loadingText.textContent = message;
-      overlay.style.display = 'flex';
-      generateBtn.disabled = true;
-      summarizeBtn.disabled = true;
-    } else {
-      overlay.style.display = 'none';
-      generateBtn.disabled = false;
-      summarizeBtn.disabled = false;
+    handleVoiceCommand(transcript) {
+        const command = transcript.toLowerCase();
+        
+        if (command.includes('generate') || command.includes('reply')) {
+            this.generateReply();
+        } else if (command.includes('regenerate') || command.includes('again')) {
+            this.regenerateReply();
+        } else if (command.includes('insert') || command.includes('send')) {
+            this.insertReply();
+        } else if (command.includes('summarize') || command.includes('summary')) {
+            this.summarizeEmail();
+        } else if (command.includes('professional')) {
+            document.getElementById('toneSelect').value = 'professional';
+        } else if (command.includes('friendly')) {
+            document.getElementById('toneSelect').value = 'friendly';
+        } else if (command.includes('short')) {
+            document.getElementById('toneSelect').value = 'short';
+        } else if (command.includes('funny')) {
+            document.getElementById('toneSelect').value = 'funny';
+        } else {
+            this.showStatus('Voice command not recognized. Try saying "generate reply" or "professional".', 'info');
+        }
     }
-  }
 
-  showError(message) {
-    const errorElement = document.getElementById('error-message');
-    const errorText = document.getElementById('error-text');
-    
-    errorText.textContent = message;
-    errorElement.style.display = 'block';
-    errorElement.classList.add('fade-in');
-    
-    setTimeout(() => {
-      this.hideError();
-    }, 5000);
-  }
-
-  hideError() {
-    const errorElement = document.getElementById('error-message');
-    errorElement.style.display = 'none';
-    errorElement.classList.remove('fade-in');
-  }
-
-  showSuccessMessage(message) {
-    const successDiv = document.createElement('div');
-    successDiv.className = 'success-message fade-in';
-    successDiv.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: #d4edda;
-      color: #155724;
-      border: 1px solid #c3e6cb;
-      border-radius: 6px;
-      padding: 12px 16px;
-      z-index: 1001;
-      font-size: 14px;
-      font-weight: 500;
-    `;
-    successDiv.textContent = message;
-    
-    document.body.appendChild(successDiv);
-    
-    setTimeout(() => {
-      successDiv.remove();
-    }, 3000);
-  }
-
-  updateStatus(status) {
-    const statusIndicator = document.getElementById('status-indicator');
-    statusIndicator.textContent = status;
-    
-    if (status.includes('Ready') || status.includes('successfully')) {
-      statusIndicator.style.color = '#28a745';
-    } else if (status.includes('Loading') || status.includes('Processing')) {
-      statusIndicator.style.color = '#ffc107';
-    } else if (status.includes('Error') || status.includes('Failed')) {
-      statusIndicator.style.color = '#dc3545';
-    } else {
-      statusIndicator.style.color = '#6c757d';
+    handleFileUpload(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const content = e.target.result;
+            this.emailContext.content = content;
+            this.showStatus('File uploaded successfully!', 'success');
+            this.updateEmailContext();
+        };
+        reader.readAsText(file);
     }
-  }
+
+    async loadEmailContext() {
+        try {
+            const item = Office.context.mailbox.item;
+            
+            this.emailContext = {
+                sender: item.from.displayName || item.from.emailAddress,
+                subject: item.subject,
+                date: item.dateTimeCreated.toLocaleString(),
+                content: ''
+            };
+
+            // Get email body
+            item.body.getAsync(Office.CoercionType.Text, (result) => {
+                if (result.status === Office.AsyncResultStatus.Succeeded) {
+                    this.emailContext.content = result.value;
+                    this.updateEmailContext();
+                } else {
+                    this.showError('Failed to load email content');
+                }
+            });
+
+        } catch (error) {
+            console.error('Error loading email context:', error);
+        }
+    }
+
+    updateEmailContext() {
+        document.getElementById('sender').textContent = this.emailContext.sender || 'Unknown';
+        document.getElementById('subject').textContent = this.emailContext.subject || 'No subject';
+        document.getElementById('date').textContent = this.emailContext.date || 'Unknown date';
+    }
+
+    async generateReply() {
+        if (!this.emailContext.content) {
+            this.showError('No email content available. Please load an email or upload content.');
+            return;
+        }
+
+        this.showLoading('Generating your reply...');
+        
+        try {
+            const tone = document.getElementById('toneSelect').value;
+            const prompt = this.getPromptForTone(tone);
+            
+            const response = await this.callDifyAPI(prompt, this.emailContext.content);
+            
+            this.generatedReply = response;
+            this.showGeneratedReply();
+            this.showStatus('Reply generated successfully!', 'success');
+            
+        } catch (error) {
+            this.showError('Failed to generate reply: ' + error.message);
+        } finally {
+            this.hideLoading();
+        }
+    }
+
+    async regenerateReply() {
+        if (!this.generatedReply) {
+            this.showError('No reply to regenerate. Generate a reply first.');
+            return;
+        }
+
+        await this.generateReply();
+    }
+
+    async insertReply() {
+        if (!this.generatedReply) {
+            this.showError('No reply to insert. Generate a reply first.');
+            return;
+        }
+
+        try {
+            Office.context.document.setSelectedDataAsync(this.generatedReply, {
+                coercionType: Office.CoercionType.Text
+            }, (result) => {
+                if (result.status === Office.AsyncResultStatus.Succeeded) {
+                    this.showStatus('Reply inserted successfully!', 'success');
+                } else {
+                    this.showError('Failed to insert reply');
+                }
+            });
+        } catch (error) {
+            this.showError('Failed to insert reply: ' + error.message);
+        }
+    }
+
+    async summarizeEmail() {
+        if (!this.emailContext.content) {
+            this.showError('No email content to summarize.');
+            return;
+        }
+
+        this.showLoading('Summarizing email...');
+        
+        try {
+            const prompt = "Summarize the following email into key points:\n\n";
+            const response = await this.callDifyAPI(prompt, this.emailContext.content);
+            
+            this.generatedReply = response;
+            this.showGeneratedReply();
+            this.showStatus('Email summarized successfully!', 'success');
+            
+        } catch (error) {
+            this.showError('Failed to summarize email: ' + error.message);
+        } finally {
+            this.hideLoading();
+        }
+    }
+
+    copyReply() {
+        if (!this.generatedReply) {
+            this.showError('No reply to copy.');
+            return;
+        }
+
+        navigator.clipboard.writeText(this.generatedReply).then(() => {
+            this.showStatus('Reply copied to clipboard!', 'success');
+        }).catch(() => {
+            this.showError('Failed to copy reply');
+        });
+    }
+
+    editReply() {
+        if (!this.generatedReply) {
+            this.showError('No reply to edit.');
+            return;
+        }
+
+        const newReply = prompt('Edit your reply:', this.generatedReply);
+        if (newReply !== null) {
+            this.generatedReply = newReply;
+            this.showGeneratedReply();
+            this.showStatus('Reply updated!', 'success');
+        }
+    }
+
+    showGeneratedReply() {
+        document.getElementById('generatedReply').textContent = this.generatedReply;
+        document.getElementById('generatedSection').style.display = 'block';
+        document.getElementById('regenerateBtn').disabled = false;
+        document.getElementById('insertBtn').disabled = false;
+        document.getElementById('copyBtn').disabled = false;
+        document.getElementById('editBtn').disabled = false;
+    }
+
+    showLoading(message) {
+        document.getElementById('loadingText').textContent = message;
+        document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    hideLoading() {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+
+    showStatus(message, type = 'info') {
+        const container = document.getElementById('statusContainer');
+        const statusDiv = document.createElement('div');
+        statusDiv.className = `status ${type}`;
+        statusDiv.innerHTML = `<i class="fas fa-info-circle"></i> ${message}`;
+        
+        container.appendChild(statusDiv);
+        
+        setTimeout(() => {
+            statusDiv.remove();
+        }, 5000);
+    }
+
+    showError(message) {
+        const container = document.getElementById('errorContainer');
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'status error';
+        errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+        
+        container.appendChild(errorDiv);
+        
+        setTimeout(() => {
+            errorDiv.remove();
+        }, 10000);
+    }
+
+    showInstructions() {
+        const container = document.getElementById('statusContainer');
+        const instructionsDiv = document.createElement('div');
+        instructionsDiv.className = 'status info';
+        instructionsDiv.innerHTML = `
+            <h4><i class="fas fa-info-circle"></i> How to use this add-in:</h4>
+            <ol>
+                <li>Open an email in Outlook</li>
+                <li>Click the "AI Reply Generator" button in the ribbon</li>
+                <li>Select your preferred tone</li>
+                <li>Click "Generate Reply"</li>
+                <li>Click "Insert Reply" to add it to your email</li>
+            </ol>
+        `;
+        
+        container.appendChild(instructionsDiv);
+    }
+
+    updateUI() {
+        // Update any UI elements that need initialization
+        this.updateThemeUI();
+        this.updateVoiceUI();
+    }
+
+    // API Service Methods
+    async callDifyAPI(prompt, content) {
+        const API_URL = 'https://agent-api.arabic.ai/v1/chat-messages';
+        const API_KEY = 'app-NWp9XQRsMvgU5HnRpwdCEISg';
+        
+        const requestBody = {
+            inputs: {},
+            query: prompt + '\n\nEmail content:\n' + content,
+            response_mode: "blocking",
+            user: "user"
+        };
+
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${API_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(requestBody)
+        });
+
+        if (!response.ok) {
+            throw new Error(`API request failed: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.answer || 'No response generated';
+    }
+
+    getPromptForTone(tone) {
+        const prompts = {
+            professional: "You are a professional email communication expert. Generate a well-structured, business-appropriate email reply that is courteous, clear, and professional. Use formal language and maintain a respectful tone.",
+            friendly: "Generate a warm, friendly email reply while maintaining professionalism. Use a conversational tone that builds rapport and shows genuine interest in the conversation.",
+            short: "Generate a brief, professional email reply that gets straight to the point. Keep it concise and actionable while maintaining politeness.",
+            funny: "Generate a light-hearted but professional email reply that includes appropriate humor. Keep it workplace-appropriate and ensure the humor enhances rather than detracts from the message."
+        };
+        
+        return prompts[tone] || prompts.professional;
+    }
 }
 
-// Initialize the add-in when the page loads
-Office.onReady(() => {
-  new OutlookAddin();
+// Initialize the add-in
+document.addEventListener('DOMContentLoaded', () => {
+    new OutlookAddin();
 }); 

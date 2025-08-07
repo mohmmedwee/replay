@@ -5,136 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Reply Generator</title>
     <link rel="stylesheet" href="taskpane.css">
-    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
     <div class="container">
-        <header class="header">
+        <!-- Header with Theme Toggle -->
+        <div class="header">
             <div class="logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <h1>AI Reply Generator</h1>
+                <i class="fas fa-robot"></i>
+                AI Reply Generator
             </div>
-        </header>
+            <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon icon" id="themeIcon"></i>
+                <span id="themeText">Dark</span>
+            </button>
+        </div>
 
-        <main class="main-content">
-            <!-- Email Context Section -->
-            <section class="email-context">
-                <h3>Email Context</h3>
-                <div class="context-info">
-                    <div class="info-item">
-                        <label>From:</label>
-                        <span id="sender-info">Loading...</span>
-                    </div>
-                    <div class="info-item">
-                        <label>Subject:</label>
-                        <span id="subject-info">Loading...</span>
-                    </div>
-                </div>
-                <div class="email-preview">
-                    <label>Content Preview:</label>
-                    <div id="content-preview" class="preview-text">Loading email content...</div>
-                </div>
-            </section>
+        <!-- Keyboard Shortcuts Help -->
+        <div class="shortcuts-help">
+            <h4><i class="fas fa-keyboard"></i> Keyboard Shortcuts</h4>
+            <div class="shortcut-item">
+                <span>Generate Reply</span>
+                <span class="shortcut-key">Ctrl + G</span>
+            </div>
+            <div class="shortcut-item">
+                <span>Regenerate</span>
+                <span class="shortcut-key">Ctrl + R</span>
+            </div>
+            <div class="shortcut-item">
+                <span>Insert Reply</span>
+                <span class="shortcut-key">Ctrl + I</span>
+            </div>
+            <div class="shortcut-item">
+                <span>Voice Command</span>
+                <span class="shortcut-key">Ctrl + V</span>
+            </div>
+        </div>
 
-            <!-- Tone Selection -->
-            <section class="tone-selection">
-                <h3>Reply Tone</h3>
-                <div class="tone-options">
-                    <label class="tone-option">
-                        <input type="radio" name="tone" value="professional" checked>
-                        <span class="tone-label">
-                            <span class="tone-icon">👔</span>
-                            Professional
-                        </span>
-                    </label>
-                    <label class="tone-option">
-                        <input type="radio" name="tone" value="friendly">
-                        <span class="tone-label">
-                            <span class="tone-icon">😊</span>
-                            Friendly
-                        </span>
-                    </label>
-                    <label class="tone-option">
-                        <input type="radio" name="tone" value="short">
-                        <span class="tone-label">
-                            <span class="tone-icon">⚡</span>
-                            Short
-                        </span>
-                    </label>
-                    <label class="tone-option">
-                        <input type="radio" name="tone" value="funny">
-                        <span class="tone-label">
-                            <span class="tone-icon">😄</span>
-                            Funny
-                        </span>
-                    </label>
+        <!-- Email Context Section -->
+        <section class="email-context">
+            <h3><i class="fas fa-envelope"></i> Email Context</h3>
+            <div class="context-info">
+                <div class="info-item">
+                    <label>From:</label>
+                    <span id="sender">Loading...</span>
                 </div>
-            </section>
+                <div class="info-item">
+                    <label>Subject:</label>
+                    <span id="subject">Loading...</span>
+                </div>
+                <div class="info-item">
+                    <label>Date:</label>
+                    <span id="date">Loading...</span>
+                </div>
+            </div>
+            
+            <!-- Drag & Drop Area -->
+            <div class="drag-drop-area" id="dragDropArea">
+                <div class="icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <div class="text">
+                    Drag email content here or click to browse
+                </div>
+                <input type="file" id="fileInput" accept=".txt,.html,.eml" style="display: none;">
+            </div>
+        </section>
 
-            <!-- Action Buttons -->
-            <section class="action-buttons">
-                <button id="generate-reply-btn" class="btn btn-primary">
-                    <span class="btn-icon">🤖</span>
+        <!-- Tone Selection -->
+        <section class="tone-selection">
+            <h3><i class="fas fa-palette"></i> Reply Tone</h3>
+            <div class="form-group">
+                <label for="toneSelect">Select Tone:</label>
+                <select id="toneSelect">
+                    <option value="professional">🤝 Professional</option>
+                    <option value="friendly">😊 Friendly</option>
+                    <option value="short">⚡ Short</option>
+                    <option value="funny">😄 Funny</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Voice Command Section -->
+        <section class="voice-command">
+            <h3><i class="fas fa-microphone"></i> Voice Commands</h3>
+            <div class="form-group">
+                <button class="voice-btn" id="voiceBtn" title="Click to start voice recording">
+                    <i class="fas fa-microphone" id="voiceIcon"></i>
+                </button>
+                <div class="status" id="voiceStatus" style="display: none;">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="voiceStatusText">Click the microphone to start recording</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <section class="actions">
+            <h3><i class="fas fa-magic"></i> Generate Reply</h3>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="generateBtn">
+                    <i class="fas fa-magic"></i>
                     Generate Reply
                 </button>
-                <button id="summarize-btn" class="btn btn-secondary">
-                    <span class="btn-icon">📝</span>
-                    Summarize Email
+                <button class="btn btn-secondary" id="regenerateBtn" disabled>
+                    <i class="fas fa-redo"></i>
+                    Regenerate
                 </button>
-            </section>
-
-            <!-- Generated Content -->
-            <section class="generated-content" id="generated-section" style="display: none;">
-                <h3>Generated Content</h3>
-                <div class="content-actions">
-                    <button id="regenerate-btn" class="btn btn-outline">
-                        <span class="btn-icon">🔄</span>
-                        Regenerate
-                    </button>
-                    <button id="insert-reply-btn" class="btn btn-success">
-                        <span class="btn-icon">📧</span>
-                        Insert Reply
-                    </button>
-                </div>
-                <div class="content-display">
-                    <textarea id="generated-text" readonly placeholder="Generated reply will appear here..."></textarea>
-                </div>
-            </section>
-
-            <!-- Summary Section -->
-            <section class="summary-section" id="summary-section" style="display: none;">
-                <h3>Email Summary</h3>
-                <div class="summary-content">
-                    <div id="summary-text" class="summary-text"></div>
-                </div>
-            </section>
-
-            <!-- Loading State -->
-            <div id="loading-overlay" class="loading-overlay" style="display: none;">
-                <div class="loading-spinner">
-                    <div class="spinner"></div>
-                    <p id="loading-text">Generating reply...</p>
-                </div>
             </div>
-
-            <!-- Error State -->
-            <div id="error-message" class="error-message" style="display: none;">
-                <div class="error-content">
-                    <span class="error-icon">⚠️</span>
-                    <span id="error-text">An error occurred</span>
-                </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-success" id="insertBtn" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                    Insert Reply
+                </button>
+                <button class="btn btn-warning" id="summarizeBtn">
+                    <i class="fas fa-compress-alt"></i>
+                    Summarize
+                </button>
             </div>
-        </main>
+        </section>
 
-        <footer class="footer">
-            <p>Powered by AI • <span id="status-indicator">Ready</span></p>
-        </footer>
+        <!-- Generated Reply -->
+        <section class="generated-reply-section" id="generatedSection" style="display: none;">
+            <h3><i class="fas fa-comment-dots"></i> Generated Reply</h3>
+            <div class="generated-reply" id="generatedReply">
+                Your generated reply will appear here...
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="copyBtn">
+                    <i class="fas fa-copy"></i>
+                    Copy
+                </button>
+                <button class="btn btn-secondary" id="editBtn">
+                    <i class="fas fa-edit"></i>
+                    Edit
+                </button>
+            </div>
+        </section>
+
+        <!-- Status Messages -->
+        <div id="statusContainer"></div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p id="loadingText">Generating your reply...</p>
+            </div>
+        </div>
+
+        <!-- Error Display -->
+        <div id="errorContainer"></div>
     </div>
 
-    <!-- Webpack will automatically inject the script tag here -->
+    <script src="taskpane.js"></script>
 </body>
 </html> 
