@@ -12,6 +12,13 @@ A powerful AI-powered email reply generator for Microsoft Outlook that helps you
 - **Message Summarization** for long emails
 - **Cross-Platform Support** (Windows, Mac, Web)
 
+### 🌍 Advanced AI Capabilities
+- **Multi-language Support**: Arabic, Spanish, French, German, English
+- **Context Memory**: Remembers conversation history for better replies
+- **Smart Templates**: Industry-specific templates (Sales, Support, HR, Marketing, Legal)
+- **Sentiment Analysis**: Detects email tone and suggests appropriate responses
+- **Custom AI Models**: Adapts to user's communication style over time
+
 ### 🎨 Advanced Interface
 - **Dark Mode Support** with theme persistence
 - **Keyboard Shortcuts** for power users
@@ -91,6 +98,30 @@ A powerful AI-powered email reply generator for Microsoft Outlook that helps you
 - **Auto-save**: Your preference is saved automatically
 - **System Preference**: Respects your system's dark mode setting
 
+#### 🌍 Multi-language Support
+- **Language Selection**: Choose from 5 languages (English, Arabic, Spanish, French, German)
+- **Voice Commands**: Say "Arabic", "Spanish", "French", "German", or "English"
+- **Auto-detection**: Automatically detects email language
+- **Localized Responses**: Generates replies in the selected language
+
+#### 🧠 Smart Templates
+- **Industry Templates**: Sales, Support, HR, Marketing, Legal, General
+- **Voice Commands**: Say "sales template", "support template", "HR template"
+- **Context-Aware**: Templates adapt to email content and sentiment
+- **Professional Standards**: Each template follows industry best practices
+
+#### 📊 Sentiment Analysis
+- **Automatic Detection**: Analyzes email tone (positive, negative, neutral)
+- **Adaptive Responses**: Adjusts reply tone based on original email sentiment
+- **Empathy Focus**: Provides empathetic responses to negative emails
+- **Tone Matching**: Maintains positive tone for positive emails
+
+#### 🧠 Context Memory
+- **Conversation History**: Remembers previous email interactions
+- **Style Learning**: Adapts to your communication style over time
+- **Consistency**: Maintains consistent tone across conversations
+- **Smart Context**: Uses relevant conversation history for better replies
+
 #### ⌨️ Keyboard Shortcuts
 - **Ctrl + G**: Generate Reply
 - **Ctrl + R**: Regenerate Reply
@@ -99,11 +130,10 @@ A powerful AI-powered email reply generator for Microsoft Outlook that helps you
 
 #### 🎤 Voice Commands
 - **Click the microphone** to start recording
-- **Say commands** like:
-  - "Generate reply"
-  - "Professional tone"
-  - "Insert reply"
-  - "Summarize email"
+- **Language Commands**: "Arabic", "Spanish", "French", "German", "English"
+- **Template Commands**: "sales template", "support template", "HR template"
+- **Action Commands**: "generate reply", "insert reply", "summarize email"
+- **Tone Commands**: "professional", "friendly", "short", "funny"
 
 #### 📁 Drag & Drop
 - **Drag files** to the upload area

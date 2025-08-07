@@ -171,7 +171,7 @@ Please generate the reply:`;
 // Initialize API Service
 const apiService = new ApiService();
 
-// AI Reply Generator - Advanced Interface
+// AI Reply Generator - Advanced AI Capabilities
 class OutlookAddin {
     constructor() {
         this.currentTheme = 'light';
@@ -179,6 +179,14 @@ class OutlookAddin {
         this.recognition = null;
         this.generatedReply = '';
         this.emailContext = {};
+        this.conversationHistory = [];
+        this.userPreferences = {
+            language: 'en',
+            tone: 'professional',
+            template: 'general',
+            customStyle: '',
+            sentimentSensitivity: 'medium'
+        };
         
         this.init();
     }
@@ -188,6 +196,7 @@ class OutlookAddin {
             await this.initializeOffice();
             this.setupEventListeners();
             this.loadTheme();
+            this.loadUserPreferences();
             this.setupVoiceRecognition();
             this.setupKeyboardShortcuts();
             this.updateUI();
@@ -225,6 +234,25 @@ class OutlookAddin {
         // Status button
         document.getElementById('statusBtn').addEventListener('click', () => {
             this.updateStatus('ready');
+        });
+
+        // Language selection
+        document.getElementById('languageSelect').addEventListener('change', (e) => {
+            this.userPreferences.language = e.target.value;
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+        });
+
+        // Template selection
+        document.getElementById('templateSelect').addEventListener('change', (e) => {
+            this.userPreferences.template = e.target.value;
+            this.saveUserPreferences();
+        });
+
+        // Tone selection
+        document.getElementById('toneSelect').addEventListener('change', (e) => {
+            this.userPreferences.tone = e.target.value;
+            this.saveUserPreferences();
         });
 
         // Generate reply
@@ -422,7 +450,67 @@ class OutlookAddin {
     handleVoiceCommand(transcript) {
         const command = transcript.toLowerCase();
         
-        if (command.includes('generate') || command.includes('reply')) {
+        // Language commands
+        if (command.includes('arabic') || command.includes('عربي')) {
+            document.getElementById('languageSelect').value = 'ar';
+            this.userPreferences.language = 'ar';
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+            this.showStatus('Language changed to Arabic', 'success');
+        } else if (command.includes('spanish') || command.includes('español')) {
+            document.getElementById('languageSelect').value = 'es';
+            this.userPreferences.language = 'es';
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+            this.showStatus('Language changed to Spanish', 'success');
+        } else if (command.includes('french') || command.includes('français')) {
+            document.getElementById('languageSelect').value = 'fr';
+            this.userPreferences.language = 'fr';
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+            this.showStatus('Language changed to French', 'success');
+        } else if (command.includes('german') || command.includes('deutsch')) {
+            document.getElementById('languageSelect').value = 'de';
+            this.userPreferences.language = 'de';
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+            this.showStatus('Language changed to German', 'success');
+        } else if (command.includes('english')) {
+            document.getElementById('languageSelect').value = 'en';
+            this.userPreferences.language = 'en';
+            this.saveUserPreferences();
+            this.updateLanguageUI();
+            this.showStatus('Language changed to English', 'success');
+        }
+        // Template commands
+        else if (command.includes('sales')) {
+            document.getElementById('templateSelect').value = 'sales';
+            this.userPreferences.template = 'sales';
+            this.saveUserPreferences();
+            this.showStatus('Template changed to Sales', 'success');
+        } else if (command.includes('support')) {
+            document.getElementById('templateSelect').value = 'support';
+            this.userPreferences.template = 'support';
+            this.saveUserPreferences();
+            this.showStatus('Template changed to Support', 'success');
+        } else if (command.includes('hr') || command.includes('human resources')) {
+            document.getElementById('templateSelect').value = 'hr';
+            this.userPreferences.template = 'hr';
+            this.saveUserPreferences();
+            this.showStatus('Template changed to HR', 'success');
+        } else if (command.includes('marketing')) {
+            document.getElementById('templateSelect').value = 'marketing';
+            this.userPreferences.template = 'marketing';
+            this.saveUserPreferences();
+            this.showStatus('Template changed to Marketing', 'success');
+        } else if (command.includes('legal')) {
+            document.getElementById('templateSelect').value = 'legal';
+            this.userPreferences.template = 'legal';
+            this.saveUserPreferences();
+            this.showStatus('Template changed to Legal', 'success');
+        }
+        // Existing commands
+        else if (command.includes('generate') || command.includes('reply')) {
             this.generateReply();
         } else if (command.includes('regenerate') || command.includes('again')) {
             this.regenerateReply();
@@ -439,7 +527,7 @@ class OutlookAddin {
         } else if (command.includes('funny')) {
             document.getElementById('toneSelect').value = 'funny';
         } else {
-            this.showStatus('Voice command not recognized. Try saying "generate reply" or "professional".', 'info');
+            this.showStatus('Voice command not recognized. Try saying "generate reply" or "sales template".', 'info');
         }
     }
 
@@ -487,11 +575,21 @@ class OutlookAddin {
         }
 
         this.updateStatus('loading');
-        this.showLoading('Generating your reply...');
+        this.showLoading('Analyzing email and generating reply...');
         
         try {
+            // Analyze sentiment
+            const sentiment = await this.analyzeSentiment(this.emailContext.content);
+            
+            // Get context from conversation history
+            const context = this.getConversationContext();
+            
+            // Generate reply with advanced features
             const tone = document.getElementById('toneSelect').value;
-            const prompt = this.getPromptForTone(tone);
+            const template = document.getElementById('templateSelect').value;
+            const language = document.getElementById('languageSelect').value;
+            
+            const prompt = this.getAdvancedPrompt(tone, template, language, sentiment, context);
             
             const response = await this.callDifyAPI(prompt, this.emailContext.content);
             
@@ -499,6 +597,9 @@ class OutlookAddin {
             this.showGeneratedReply();
             this.showStatus('Reply generated successfully!', 'success');
             this.updateStatus('success');
+            
+            // Add to conversation history
+            this.addToConversationHistory(this.emailContext.content, response, tone);
             
         } catch (error) {
             this.showError('Failed to generate reply: ' + error.message);
@@ -754,6 +855,80 @@ class OutlookAddin {
         document.getElementById('sender').textContent = this.emailContext.sender || 'Unknown';
         document.getElementById('subject').textContent = this.emailContext.subject || 'No subject';
         document.getElementById('date').textContent = this.emailContext.date || 'Unknown date';
+    }
+
+    async analyzeSentiment(text) {
+        try {
+            const prompt = `Analyze the sentiment of this email and return only one word: positive, negative, or neutral. Email: ${text}`;
+            const response = await this.callDifyAPI(prompt, text);
+            return response.toLowerCase().trim();
+        } catch (error) {
+            console.error('Sentiment analysis failed:', error);
+            return 'neutral';
+        }
+    }
+
+    getAdvancedPrompt(tone, template, language, sentiment, context) {
+        const languageInstructions = {
+            'en': 'Write in English',
+            'ar': 'اكتب باللغة العربية',
+            'es': 'Escribe en español',
+            'fr': 'Écrivez en français',
+            'de': 'Schreiben Sie auf Deutsch'
+        };
+
+        const templatePrompts = {
+            'general': 'Generate a general business email reply',
+            'sales': 'Generate a sales-focused email reply that is persuasive and professional',
+            'support': 'Generate a customer support email reply that is helpful and empathetic',
+            'hr': 'Generate an HR email reply that is professional and compliant',
+            'marketing': 'Generate a marketing email reply that is engaging and promotional',
+            'legal': 'Generate a legal email reply that is formal and precise'
+        };
+
+        const sentimentPrompts = {
+            'positive': 'The original email has a positive tone, maintain this positivity',
+            'negative': 'The original email has a negative tone, address concerns empathetically',
+            'neutral': 'The original email has a neutral tone, maintain professionalism'
+        };
+
+        const contextPrompt = context ? `\n\nPrevious conversation context:\n${context}` : '';
+
+        return `
+            ${languageInstructions[language] || 'Write in English'}
+            
+            ${templatePrompts[template] || templatePrompts['general']}
+            
+            Tone: ${tone}
+            ${sentimentPrompts[sentiment] || sentimentPrompts['neutral']}
+            
+            ${contextPrompt}
+            
+            Generate a well-structured, appropriate email reply that matches the tone and template requirements.
+        `;
+    }
+
+    getConversationContext() {
+        if (this.conversationHistory.length === 0) return '';
+        
+        const recentHistory = this.conversationHistory.slice(-3); // Last 3 conversations
+        return recentHistory.map(conv => 
+            `Previous: ${conv.original}\nReply: ${conv.reply}\nTone: ${conv.tone}`
+        ).join('\n\n');
+    }
+
+    addToConversationHistory(original, reply, tone) {
+        this.conversationHistory.push({
+            original: original.substring(0, 200), // Limit length
+            reply: reply.substring(0, 200),
+            tone: tone,
+            timestamp: new Date().toISOString()
+        });
+        
+        // Keep only last 10 conversations
+        if (this.conversationHistory.length > 10) {
+            this.conversationHistory = this.conversationHistory.slice(-10);
+        }
     }
 }
 
