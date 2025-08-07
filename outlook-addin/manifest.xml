@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+  xsi:type="MailApp">
+
+  <Id>12345678-1234-1234-1234-123456789012</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>AI Reply Generator</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="AI Reply Generator" />
+  <Description DefaultValue="Generate AI-powered email replies with multiple tone options." />
+  <IconUrl DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/assets/icon-64.png" />
+  <HighResolutionIconUrl DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/assets/icon-128.png" />
+  <SupportUrl DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/support" />
+
+  <Hosts>
+    <Host Name="Mailbox" />
+  </Hosts>
+
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1" />
+    </Sets>
+  </Requirements>
+
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+            <RequestedHeight>450</RequestedHeight> 
+      </DesktopSettings>
+      <TabletSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+        <RequestedHeight>450</RequestedHeight>
+      </TabletSettings>
+      <PhoneSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+      </PhoneSettings>
+    </Form>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+      </DesktopSettings>
+      <TabletSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+      </TabletSettings>
+      <PhoneSettings>
+        <SourceLocation DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+    </PhoneSettings>
+    </Form>
+  </FormSettings>
+
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read" />
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit" />
+  </Rule>
+
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.3">
+        <bt:Set Name="Mailbox" />
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="functionFile" />
+          <ExtensionPoint xsi:type="MessageReadCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="msgReadGroup">
+                <Label resid="groupLabel" />
+                <Control xsi:type="Button" id="msgReadOpenPaneButton">
+                  <Label resid="paneReadButtonLabel" />
+                  <Supertip>
+                    <Title resid="paneReadSuperTipTitle" />
+                    <Description resid="paneReadSuperTipText" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon-16" />
+                    <bt:Image size="32" resid="icon-32" />
+                    <bt:Image size="80" resid="icon-80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="messageReadTaskPaneUrl" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+          <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="msgComposeGroup">
+                <Label resid="groupLabel" />
+                <Control xsi:type="Button" id="msgComposeOpenPaneButton">
+                  <Label resid="paneComposeButtonLabel" />
+                  <Supertip>
+                    <Title resid="paneComposeSuperTipTitle" />
+                    <Description resid="paneComposeSuperTipText" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon-16" />
+                    <bt:Image size="32" resid="icon-32" />
+                    <bt:Image size="80" resid="icon-80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="messageComposeTaskPaneUrl" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="icon-16" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/assets/icon-16.png" />
+        <bt:Image id="icon-32" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/assets/icon-32.png" />
+        <bt:Image id="icon-80" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/assets/icon-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="functionFile" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/function.html" />
+        <bt:Url id="messageReadTaskPaneUrl" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+        <bt:Url id="messageComposeTaskPaneUrl" DefaultValue="https://9c1c-2a01-9700-353e-2900-e8ca-a279-5f3d-444c.ngrok-free.app/taskpane/taskpane.html" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="groupLabel" DefaultValue="AI Reply Generator" />
+        <bt:String id="paneReadButtonLabel" DefaultValue="Generate Reply" />
+        <bt:String id="paneComposeButtonLabel" DefaultValue="Generate Reply" />
+        <bt:String id="paneReadSuperTipTitle" DefaultValue="Generate AI Reply" />
+        <bt:String id="paneComposeSuperTipTitle" DefaultValue="Generate AI Reply" />
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="paneReadSuperTipText" DefaultValue="Generate AI-powered email replies with multiple tone options." />
+        <bt:String id="paneComposeSuperTipText" DefaultValue="Generate AI-powered email replies with multiple tone options." />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp> 

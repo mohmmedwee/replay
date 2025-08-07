@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Reply Generator</title>
+    <link rel="stylesheet" href="taskpane.css">
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1>AI Reply Generator</h1>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Email Context Section -->
+            <section class="email-context">
+                <h3>Email Context</h3>
+                <div class="context-info">
+                    <div class="info-item">
+                        <label>From:</label>
+                        <span id="sender-info">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Subject:</label>
+                        <span id="subject-info">Loading...</span>
+                    </div>
+                </div>
+                <div class="email-preview">
+                    <label>Content Preview:</label>
+                    <div id="content-preview" class="preview-text">Loading email content...</div>
+                </div>
+            </section>
+
+            <!-- Tone Selection -->
+            <section class="tone-selection">
+                <h3>Reply Tone</h3>
+                <div class="tone-options">
+                    <label class="tone-option">
+                        <input type="radio" name="tone" value="professional" checked>
+                        <span class="tone-label">
+                            <span class="tone-icon">👔</span>
+                            Professional
+                        </span>
+                    </label>
+                    <label class="tone-option">
+                        <input type="radio" name="tone" value="friendly">
+                        <span class="tone-label">
+                            <span class="tone-icon">😊</span>
+                            Friendly
+                        </span>
+                    </label>
+                    <label class="tone-option">
+                        <input type="radio" name="tone" value="short">
+                        <span class="tone-label">
+                            <span class="tone-icon">⚡</span>
+                            Short
+                        </span>
+                    </label>
+                    <label class="tone-option">
+                        <input type="radio" name="tone" value="funny">
+                        <span class="tone-label">
+                            <span class="tone-icon">😄</span>
+                            Funny
+                        </span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="action-buttons">
+                <button id="generate-reply-btn" class="btn btn-primary">
+                    <span class="btn-icon">🤖</span>
+                    Generate Reply
+                </button>
+                <button id="summarize-btn" class="btn btn-secondary">
+                    <span class="btn-icon">📝</span>
+                    Summarize Email
+                </button>
+            </section>
+
+            <!-- Generated Content -->
+            <section class="generated-content" id="generated-section" style="display: none;">
+                <h3>Generated Content</h3>
+                <div class="content-actions">
+                    <button id="regenerate-btn" class="btn btn-outline">
+                        <span class="btn-icon">🔄</span>
+                        Regenerate
+                    </button>
+                    <button id="insert-reply-btn" class="btn btn-success">
+                        <span class="btn-icon">📧</span>
+                        Insert Reply
+                    </button>
+                </div>
+                <div class="content-display">
+                    <textarea id="generated-text" readonly placeholder="Generated reply will appear here..."></textarea>
+                </div>
+            </section>
+
+            <!-- Summary Section -->
+            <section class="summary-section" id="summary-section" style="display: none;">
+                <h3>Email Summary</h3>
+                <div class="summary-content">
+                    <div id="summary-text" class="summary-text"></div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div id="loading-overlay" class="loading-overlay" style="display: none;">
+                <div class="loading-spinner">
+                    <div class="spinner"></div>
+                    <p id="loading-text">Generating reply...</p>
+                </div>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-message" class="error-message" style="display: none;">
+                <div class="error-content">
+                    <span class="error-icon">⚠️</span>
+                    <span id="error-text">An error occurred</span>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Powered by AI • <span id="status-indicator">Ready</span></p>
+        </footer>
+    </div>
+
+    <!-- Webpack will automatically inject the script tag here -->
+</body>
+</html> 

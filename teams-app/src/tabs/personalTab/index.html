@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Reply Generator - Personal Tab</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/@microsoft/teams-js@2.19.0/dist/MicrosoftTeams.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1>AI Reply Generator</h1>
+            </div>
+            <div class="user-info">
+                <span id="user-name">Loading...</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Quick Reply Section -->
+            <section class="quick-reply-section">
+                <h2>Quick Reply Generator</h2>
+                <div class="input-group">
+                    <label for="message-input">Message or Context:</label>
+                    <textarea id="message-input" placeholder="Enter the message you want to reply to, or describe the context..."></textarea>
+                </div>
+                
+                <div class="tone-selection">
+                    <h3>Reply Tone</h3>
+                    <div class="tone-options">
+                        <label class="tone-option">
+                            <input type="radio" name="tone" value="professional" checked>
+                            <span class="tone-label">
+                                <span class="tone-icon">👔</span>
+                                Professional
+                            </span>
+                        </label>
+                        <label class="tone-option">
+                            <input type="radio" name="tone" value="friendly">
+                            <span class="tone-label">
+                                <span class="tone-icon">😊</span>
+                                Friendly
+                            </span>
+                        </label>
+                        <label class="tone-option">
+                            <input type="radio" name="tone" value="short">
+                            <span class="tone-label">
+                                <span class="tone-icon">⚡</span>
+                                Short
+                            </span>
+                        </label>
+                        <label class="tone-option">
+                            <input type="radio" name="tone" value="funny">
+                            <span class="tone-label">
+                                <span class="tone-icon">😄</span>
+                                Funny
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="generate-reply-btn" class="btn btn-primary">
+                        <span class="btn-icon">🤖</span>
+                        Generate Reply
+                    </button>
+                    <button id="regenerate-btn" class="btn btn-outline" style="display: none;">
+                        <span class="btn-icon">🔄</span>
+                        Regenerate
+                    </button>
+                </div>
+            </section>
+
+            <!-- Generated Reply Section -->
+            <section class="generated-reply-section" id="generated-section" style="display: none;">
+                <h2>Generated Reply</h2>
+                <div class="reply-content">
+                    <textarea id="generated-reply" readonly placeholder="Generated reply will appear here..."></textarea>
+                </div>
+                <div class="reply-actions">
+                    <button id="copy-reply-btn" class="btn btn-secondary">
+                        <span class="btn-icon">📋</span>
+                        Copy to Clipboard
+                    </button>
+                    <button id="send-to-chat-btn" class="btn btn-success">
+                        <span class="btn-icon">💬</span>
+                        Send to Chat
+                    </button>
+                </div>
+            </section>
+
+            <!-- Conversation History Section -->
+            <section class="conversation-history-section">
+                <h2>Recent Conversations</h2>
+                <div class="conversation-list" id="conversation-list">
+                    <div class="empty-state">
+                        <span class="empty-icon">💬</span>
+                        <p>No recent conversations</p>
+                        <small>Your conversation history will appear here</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bulk Reply Generator -->
+            <section class="bulk-reply-section">
+                <h2>Bulk Reply Generator</h2>
+                <div class="bulk-input">
+                    <label for="bulk-messages">Multiple Messages (one per line):</label>
+                    <textarea id="bulk-messages" placeholder="Enter multiple messages, one per line..."></textarea>
+                </div>
+                <div class="bulk-actions">
+                    <button id="generate-bulk-replies-btn" class="btn btn-primary">
+                        <span class="btn-icon">📝</span>
+                        Generate Bulk Replies
+                    </button>
+                </div>
+                <div class="bulk-results" id="bulk-results" style="display: none;">
+                    <h3>Generated Replies</h3>
+                    <div id="bulk-replies-list"></div>
+                </div>
+            </section>
+
+            <!-- Templates Section -->
+            <section class="templates-section">
+                <h2>Reply Templates</h2>
+                <div class="template-categories">
+                    <div class="template-category">
+                        <h3>Meeting Responses</h3>
+                        <div class="template-list">
+                            <button class="template-btn" data-template="meeting-accept">Accept Meeting</button>
+                            <button class="template-btn" data-template="meeting-decline">Decline Meeting</button>
+                            <button class="template-btn" data-template="meeting-reschedule">Reschedule Meeting</button>
+                        </div>
+                    </div>
+                    <div class="template-category">
+                        <h3>Project Updates</h3>
+                        <div class="template-list">
+                            <button class="template-btn" data-template="project-update">Project Update</button>
+                            <button class="template-btn" data-template="deadline-extension">Request Extension</button>
+                            <button class="template-btn" data-template="status-report">Status Report</button>
+                        </div>
+                    </div>
+                    <div class="template-category">
+                        <h3>General</h3>
+                        <div class="template-list">
+                            <button class="template-btn" data-template="thank-you">Thank You</button>
+                            <button class="template-btn" data-template="follow-up">Follow Up</button>
+                            <button class="template-btn" data-template="clarification">Request Clarification</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section class="settings-section">
+                <h2>Settings</h2>
+                <div class="settings-options">
+                    <div class="setting-item">
+                        <label for="default-tone">Default Tone:</label>
+                        <select id="default-tone">
+                            <option value="professional">Professional</option>
+                            <option value="friendly">Friendly</option>
+                            <option value="short">Short</option>
+                            <option value="funny">Funny</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="auto-save">Auto-save conversations:</label>
+                        <input type="checkbox" id="auto-save" checked>
+                    </div>
+                    <div class="setting-item">
+                        <label for="notifications">Enable notifications:</label>
+                        <input type="checkbox" id="notifications" checked>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p id="loading-text">Generating reply...</p>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="error-message" style="display: none;">
+            <div class="error-content">
+                <span class="error-icon">⚠️</span>
+                <span id="error-text">An error occurred</span>
+            </div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-message" class="success-message" style="display: none;">
+            <div class="success-content">
+                <span class="success-icon">✅</span>
+                <span id="success-text">Operation completed successfully</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html> 

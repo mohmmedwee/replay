@@ -1,0 +1,51 @@
+{
+  "name": "teams-ai-reply-generator",
+  "version": "1.0.0",
+  "description": "AI-powered message reply generator for Microsoft Teams",
+  "main": "index.js",
+  "scripts": {
+    "start": "webpack serve --mode development",
+    "build": "webpack --mode production",
+    "dev-server": "webpack serve --mode development --https --cert ./certs/server.crt --key ./certs/server.key",
+    "validate": "teams-toolkit validate -m src/manifest/manifest.json",
+    "validate:json": "node scripts/validate-manifest.js",
+    "validate:schema": "node scripts/validate-schema.js",
+    "validate:urls": "node scripts/validate-urls.js",
+    "validate:all": "npm run validate:json && npm run validate:schema && npm run validate:urls && npm run validate",
+    "package": "teams-toolkit package -m src/manifest/manifest.json",
+    "deploy": "teams-toolkit deploy -m src/manifest/manifest.json"
+  },
+  "keywords": [
+    "teams",
+    "bot",
+    "ai",
+    "message",
+    "reply",
+    "microsoft"
+  ],
+  "author": "AI Reply Generator Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@babel/core": "^7.22.0",
+    "@babel/preset-env": "^7.22.0",
+    "@babel/preset-react": "^7.22.0",
+    "@microsoft/teams-toolkit": "^1.0.0",
+    "babel-loader": "^9.1.0",
+    "copy-webpack-plugin": "^11.0.0",
+    "css-loader": "^6.8.0",
+    "html-webpack-plugin": "^5.5.0",
+    "mini-css-extract-plugin": "^2.7.0",
+    "style-loader": "^3.3.0",
+    "webpack": "^5.88.0",
+    "webpack-cli": "^5.1.0",
+    "webpack-dev-server": "^4.15.0",
+    "node-fetch": "^2.6.7"
+  },
+  "dependencies": {
+    "@microsoft/teams-js": "^2.19.0",
+    "@microsoft/botframework-webchat": "^4.20.0",
+    "adaptivecards": "^2.10.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+} 

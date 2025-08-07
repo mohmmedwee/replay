@@ -1,0 +1,156 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.14/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.14",
+  "version": "1.0.0",
+  "id": "12345678-1234-1234-1234-123456789012",
+  "packageName": "com.aireplygenerator.teams",
+  "developer": {
+    "name": "AI Reply Generator Team",
+    "websiteUrl": "https://www.contoso.com",
+    "privacyUrl": "https://www.contoso.com/privacy",
+    "termsOfUseUrl": "https://www.contoso.com/terms"
+  },
+  "name": {
+    "short": "AI Reply Generator",
+    "full": "AI-powered message reply generator for Microsoft Teams"
+  },
+  "description": {
+    "short": "Generate intelligent message replies with AI",
+    "full": "Generate AI-powered message replies with multiple tone options. Perfect for quick, professional responses in Teams conversations."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#667eea",
+  "configurableTabs": [],
+  "staticTabs": [
+    {
+      "entityId": "personalTab",
+      "name": "AI Reply Generator",
+      "contentUrl": "https://localhost:3000/tabs/personalTab/index.html",
+      "websiteUrl": "https://localhost:3000/tabs/personalTab/index.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "bots": [
+    {
+      "botId": "12345678-1234-1234-1234-123456789012",
+      "scopes": [
+        "personal",
+        "team",
+        "groupchat"
+      ],
+      "supportsFiles": false,
+      "isNotificationOnly": false,
+      "commandLists": [
+        {
+          "scopes": [
+            "personal",
+            "team",
+            "groupchat"
+          ],
+          "commands": [
+            {
+              "id": "generate-reply",
+              "type": "action",
+              "context": [
+                "message"
+              ],
+              "description": "Generate an AI-powered reply",
+              "title": "Generate Reply",
+              "fetchTask": true
+            },
+            {
+              "id": "summarize",
+              "type": "action",
+              "context": [
+                "message"
+              ],
+              "description": "Summarize the conversation",
+              "title": "Summarize",
+              "fetchTask": true
+            },
+            {
+              "id": "help",
+              "type": "action",
+              "context": [
+                "message"
+              ],
+              "description": "Show help information",
+              "title": "Help",
+              "fetchTask": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "composeExtensions": [
+    {
+      "botId": "12345678-1234-1234-1234-123456789012",
+      "commands": [
+        {
+          "id": "generate-reply",
+          "type": "action",
+          "context": [
+            "message"
+          ],
+          "description": "Generate an AI-powered reply based on the conversation context",
+          "title": "Generate Reply",
+          "fetchTask": true,
+          "parameters": [
+            {
+              "name": "tone",
+              "title": "Reply Tone",
+              "description": "Select the tone for your reply",
+              "inputType": "text",
+              "choices": [
+                {
+                  "title": "Professional",
+                  "value": "professional"
+                },
+                {
+                  "title": "Friendly",
+                  "value": "friendly"
+                },
+                {
+                  "title": "Short",
+                  "value": "short"
+                },
+                {
+                  "title": "Funny",
+                  "value": "funny"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "summarize-conversation",
+          "type": "action",
+          "context": [
+            "message"
+          ],
+          "description": "Summarize the current conversation",
+          "title": "Summarize",
+          "fetchTask": true
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    "identity",
+    "messageTeamMembers"
+  ],
+  "validDomains": [
+    "localhost",
+    "*.ngrok.io"
+  ],
+  "webApplicationInfo": {
+    "id": "12345678-1234-1234-1234-123456789012",
+    "resource": "https://localhost:3000"
+  }
+} 
